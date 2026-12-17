@@ -139,8 +139,37 @@ function CropSheet({ img, onCancel, onSave, saving }) {
   );
 }
 
+const COLOR_ROLES = [
+  {
+    key: "primary",
+    label: "Couleur primaire",
+    hint: "Fond & cartes",
+    swatches: ["#0b0b0b", "#12151f", "#091510", "#181020", "#1c120d", "#f4ecdf", "#ffffff", "#e9eef5"],
+  },
+  {
+    key: "secondary",
+    label: "Couleur secondaire",
+    hint: "Textes & icônes",
+    swatches: ["#ece8df", "#ffffff", "#d8e6ff", "#dff5e7", "#f2e6ff", "#1f1a14", "#111827", "#3a2518"],
+  },
+  {
+    key: "tertiary",
+    label: "Couleur tertiaire",
+    hint: "Accent, boutons & anneau",
+    swatches: ["#ff6a00", "#ff2d55", "#30d158", "#0a84ff", "#bf5af2", "#ffd60a", "#00d4aa", "#c65100"],
+  },
+];
+
+const COLOR_PRESETS = [
+  { name: "Défaut",     primary: "#0b0b0b", secondary: "#ece8df", tertiary: "#ff6a00" },
+  { name: "Nuit bleue", primary: "#08111e", secondary: "#e8f0ff", tertiary: "#38bdf8" },
+  { name: "Émeraude",   primary: "#091510", secondary: "#e6f4ec", tertiary: "#30d158" },
+  { name: "Violet",     primary: "#130b1c", secondary: "#f1e8ff", tertiary: "#bf5af2" },
+  { name: "Sable",      primary: "#f4ecdf", secondary: "#1f1a14", tertiary: "#c65100" },
+];
+
 // ─── Page Profil et réglages ─────────────────────────────────────────────────
-function Settings({ user, theme, onTheme, onUser, onBack, onEditProfile, onLogout }) {
+function Settings({ user, theme, onTheme, customColors, onCustomColors, onUser, onBack, onEditProfile, onLogout }) {
   const [doc, setDoc]       = useState(null);   // "privacy" | "terms"
   const [crop, setCrop]     = useState(null);   // image en cours de cadrage
   const [saving, setSaving] = useState(false);
@@ -253,12 +282,80 @@ function Settings({ user, theme, onTheme, onUser, onBack, onEditProfile, onLogou
         </div>
 
         <span className="lbl">Apparence</span>
-        <div className="seg" role="group" aria-label="Apparence">
-          {[["sombre", "Sombre"], ["clair", "Clair"]].map(([t, label]) => (
+        <div className="seg three" role="group" aria-label="Apparence">
+          {[["sombre", "Sombre"], ["clair", "Clair"], ["perso", "Personnalisé"]].map(([t, label]) => (
             <button type="button" key={t} className={theme === t ? "on" : ""} aria-pressed={theme === t}
               onClick={() => onTheme(t)}>{label}</button>
           ))}
         </div>
+
+        {theme === "perso" && customColors && onCustomColors && (
+          <div className="theme-custom">
+            <div className="theme-colors-list">
+              {COLOR_ROLES.map(({ key, label, hint, swatches }) => {
+                const val = customColors[key];
+                const updateColor = (next) => onCustomColors({ ...customColors, [key]: next });
+                return (
+                  <div className="color-row" key={key}>
+                    <div className="color-row-top">
+                      <input
+                        id={`cp-${key}`}
+                        type="color"
+                        className="color-native"
+                        value={val}
+                        aria-label={label}
+                        onInput={(e) => updateColor(e.target.value)}
+                        onChange={(e) => updateColor(e.target.value)}
+                      />
+                      <div className="color-meta">
+                        <b>{label}</b>
+                        <span className="mono dim">{hint} · {val.toUpperCase()}</span>
+                      </div>
+                      <label htmlFor={`cp-${key}`} className="edit-pill color-btn">
+                        <span>Choisir</span>
+                      </label>
+                    </div>
+                    <div className="color-swatches" role="group" aria-label={`Nuances rapides ${label.toLowerCase()}`}>
+                      {swatches.map((hex) => (
+                        <button
+                          type="button"
+                          key={hex}
+                          className={"color-dot" + (val.toLowerCase() === hex ? " on" : "")}
+                          style={{ background: hex }}
+                          aria-label={`${label} ${hex}`}
+                          aria-pressed={val.toLowerCase() === hex}
+                          onClick={() => updateColor(hex)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="theme-presets">
+              {COLOR_PRESETS.map((p) => {
+                const active = p.primary === customColors.primary
+                  && p.secondary === customColors.secondary
+                  && p.tertiary === customColors.tertiary;
+                return (
+                  <button
+                    type="button"
+                    key={p.name}
+                    className={"theme-preset" + (active ? " on" : "")}
+                    onClick={() => onCustomColors({ primary: p.primary, secondary: p.secondary, tertiary: p.tertiary })}
+                  >
+                    <span className="theme-dots" aria-hidden="true">
+                      <i style={{ background: p.primary }} />
+                      <i style={{ background: p.secondary }} />
+                      <i style={{ background: p.tertiary }} />
+                    </span>
+                    <span>{p.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <span className="lbl">Connexions</span>
         <PedometerRow />

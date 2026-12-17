@@ -4,6 +4,7 @@ import { ls } from "../storage";
 import { Logo, SensitiveBadge, ExThumb, Icon, Back, Close, catPhoto, plural, unitLabel } from "./Shell";
 import { ExChips, ExSheet, filterEx } from "./ExParts";
 import RestTimer from "./RestTimer";
+import ProposeSheet from "./ProposeSheet";
 import { catalogFor } from "../data/exercises";
 
 // Réglages du chrono de repos, gardés sur l'appareil et communs à tous les exercices
@@ -298,6 +299,7 @@ function SeancePage({ user, gender, openId, onOpened }) {
   const [loading,      setLoading]      = useState(!!user);
   const [error,        setError]        = useState("");
   const [showModal,    setShowModal]    = useState(false);
+  const [showPropose,  setShowPropose]  = useState(false);
   const [editSeance,   setEditSeance]   = useState(null);
   const [activeSeance, setActiveSeance] = useState(null);
 
@@ -365,6 +367,35 @@ function SeancePage({ user, gender, openId, onOpened }) {
     }
   };
 
+  const addProposedOne = async (s) => {
+    setError("");
+    try {
+      const created = await api.createSeance({ nom: s.nom, jour: s.jour, exercises: s.exercises });
+      setSeances(prev => [...prev, created]);
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    }
+  };
+
+  const addProposedAll = async (list, replace) => {
+    setError("");
+    try {
+      if (replace && seances.length > 0) {
+        flushPending();
+        await Promise.all(seances.map((s) => api.deleteSeance(s.id)));
+      }
+      const created = [];
+      for (const s of list) {
+        created.push(await api.createSeance({ nom: s.nom, jour: s.jour, exercises: s.exercises }));
+      }
+      setSeances(prev => (replace ? created : [...prev, ...created]));
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    }
+  };
+
   // Mise à jour immédiate de l'affichage, envoi à l'API 600 ms après la dernière frappe
   const updateActiveSeance = (updated) => {
     setSeances(prev => prev.map(s => s.id === updated.id ? updated : s));
@@ -394,9 +425,14 @@ function SeancePage({ user, gender, openId, onOpened }) {
     <div className="screen with-tabs">
       <header className="bar">
         <Logo />
-        <button type="button" className="link acc" onClick={() => { setEditSeance(null); setShowModal(true); }}>
-          + Nouvelle
-        </button>
+        <div className="bar-actions">
+          <button type="button" className="edit-pill prop-btn" onClick={() => setShowPropose(true)}>
+            <span>Propositions</span>
+          </button>
+          <button type="button" className="link acc" onClick={() => { setEditSeance(null); setShowModal(true); }}>
+            + Nouvelle
+          </button>
+        </div>
       </header>
 
       <div className="pad">
@@ -410,10 +446,14 @@ function SeancePage({ user, gender, openId, onOpened }) {
         {!loading && seances.length === 0 && (
           <div className="empty">
             <b className="disp">Semaine vide</b>
-            Crée ta première séance et choisis ses exercices.
+            Crée ta première séance ou laisse-nous te proposer un programme adapté.
             <button type="button" className="btn" style={{ marginTop: 18 }}
+              onClick={() => setShowPropose(true)}>
+              <span>Me proposer des séances</span><span aria-hidden="true">→</span>
+            </button>
+            <button type="button" className="btn ghost center" style={{ marginTop: 8 }}
               onClick={() => { setEditSeance(null); setShowModal(true); }}>
-              <span>Créer une séance</span><span aria-hidden="true">+</span>
+              <span>Créer une séance manuellement</span>
             </button>
           </div>
         )}
@@ -447,6 +487,15 @@ function SeancePage({ user, gender, openId, onOpened }) {
           seance={editSeance} gender={gender} user={user}
           onSave={createOrUpdate}
           onClose={() => { setShowModal(false); setEditSeance(null); }}
+        />
+      )}
+      {showPropose && (
+        <ProposeSheet
+          user={user}
+          existingCount={seances.length}
+          onAddOne={addProposedOne}
+          onAddAll={addProposedAll}
+          onClose={() => setShowPropose(false)}
         />
       )}
     </div>

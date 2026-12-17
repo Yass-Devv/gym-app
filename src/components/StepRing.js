@@ -44,14 +44,14 @@ export function StepRing({ steps = 0, goal = 8000, size = 168, compact = false }
       <svg viewBox="0 0 180 180" className="apple-ring-svg">
         <defs>
           <linearGradient id={`ring-grad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ff2d55" />
-            <stop offset="52%" stopColor="#ff6a00" />
-            <stop offset="100%" stopColor="#ffd60a" />
+            <stop offset="0%" stopColor="var(--acc)" />
+            <stop offset="55%" stopColor="var(--acc)" />
+            <stop offset="100%" stopColor="color-mix(in srgb, var(--acc) 55%, #ffd60a)" />
           </linearGradient>
           <linearGradient id={`ring-orbit-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#ff6a00" stopOpacity="0.9" />
-            <stop offset="45%" stopColor="#ffd60a" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#ff6a00" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--acc)" stopOpacity="0.9" />
+            <stop offset="45%" stopColor="color-mix(in srgb, var(--acc) 60%, #ffd60a)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--acc)" stopOpacity="0" />
           </linearGradient>
         </defs>
 

@@ -23,7 +23,29 @@ const TAB_PAGES = ["accueil", "exercises", "seance", "repas", "history"];
 
 // Apparence : préférence de l'appareil, gardée en local
 const THEME_KEY = "yassgym_theme";
+const THEME_COLORS_KEY = "yassgym_theme_colors";
 const THEME_BG  = { sombre: "#0b0b0b", clair: "#f4ecdf" };
+const DEFAULT_COLORS = { primary: "#0b0b0b", secondary: "#ece8df", tertiary: "#ff6a00" };
+const CUSTOM_PROPS = ["--noir", "--os", "--acc", "--carbone", "--trait", "--trait2", "--gris", "--soft", "--bar", "--body", "--placeholder", "--on-acc"];
+const isHex = (v) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
+
+function contrastOn(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.36 ? "#0b0b0b" : "#ffffff";
+}
+
+function loadCustomColors() {
+  const saved = ls.get(THEME_COLORS_KEY);
+  return {
+    primary:   isHex(saved?.primary)   ? saved.primary   : DEFAULT_COLORS.primary,
+    secondary: isHex(saved?.secondary) ? saved.secondary : DEFAULT_COLORS.secondary,
+    tertiary:  isHex(saved?.tertiary)  ? saved.tertiary  : DEFAULT_COLORS.tertiary,
+  };
+}
 
 // Titre de l'onglet du navigateur selon l'écran (repère pour l'historique, les favoris et le référencement)
 const SITE_TITLE = "YASS-GYM — Carnet d'entraînement : séances, exercices et repas";
@@ -35,17 +57,46 @@ const PAGE_TITLES = {
 function App() {
   const [page, setPage]   = useState("accueil");
   const [user, setUser]   = useState(cachedUser);
-  const [theme, setTheme] = useState(() => (ls.get(THEME_KEY) === "clair" ? "clair" : "sombre"));
+  const [theme, setTheme] = useState(() => {
+    const saved = ls.get(THEME_KEY);
+    return saved === "clair" || saved === "perso" ? saved : "sombre";
+  });
+  const [customColors, setCustomColors] = useState(loadCustomColors);
   // Séance à ouvrir directement en arrivant sur l'onglet Séances (depuis le tableau de bord)
   const [openSeanceId, setOpenSeanceId] = useState(null);
 
   const gender = user?.gender || null;
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_BG[theme]);
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    if (theme === "perso") {
+      const { primary, secondary, tertiary } = customColors;
+      const vars = {
+        "--noir":        primary,
+        "--os":          secondary,
+        "--acc":         tertiary,
+        "--carbone":     `color-mix(in srgb, ${secondary} 7%, ${primary})`,
+        "--trait":       `color-mix(in srgb, ${secondary} 15%, ${primary})`,
+        "--trait2":      `color-mix(in srgb, ${secondary} 28%, ${primary})`,
+        "--gris":        `color-mix(in srgb, ${secondary} 58%, ${primary})`,
+        "--soft":        `color-mix(in srgb, ${secondary} 82%, ${primary})`,
+        "--bar":         `color-mix(in srgb, ${secondary} 24%, ${primary})`,
+        "--body":        `color-mix(in srgb, ${secondary} 15%, ${primary})`,
+        "--placeholder": `color-mix(in srgb, ${secondary} 38%, ${primary})`,
+        "--on-acc":      contrastOn(tertiary),
+      };
+      Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+      document.body.style.background = primary;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", primary);
+    } else {
+      CUSTOM_PROPS.forEach((k) => root.style.removeProperty(k));
+      document.body.style.background = "";
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_BG[theme]);
+    }
     ls.set(THEME_KEY, theme);
-  }, [theme]);
+    ls.set(THEME_COLORS_KEY, customColors);
+  }, [theme, customColors]);
 
   const go = (p) => { setPage(p); window.scrollTo(0, 0); };
 
@@ -118,8 +169,8 @@ function App() {
         <Onboarding user={user} onDone={(u) => { saveUser(u); go("settings"); }} onClose={() => go("settings")} />
       )}
       {current === "settings" && (
-        <Settings user={user} theme={theme} onTheme={setTheme} onUser={saveUser}
-          onBack={() => go("accueil")} onEditProfile={() => go("profile")} onLogout={handleLogout} />
+        <Settings user={user} theme={theme} onTheme={setTheme} customColors={customColors} onCustomColors={setCustomColors}
+          onUser={saveUser} onBack={() => go("accueil")} onEditProfile={() => go("profile")} onLogout={handleLogout} />
       )}
       {current === "exercises" && <ExercisesPage user={user} gender={gender} onGoSeance={goSeance} />}
       {current === "seance" && (

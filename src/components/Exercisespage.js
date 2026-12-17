@@ -70,7 +70,6 @@ function ExercisesPage({ user, gender, onGoSeance }) {
     <div className="screen with-tabs">
       <header className="bar">
         <Logo />
-        <span className="mono dim">{plural(allExercises.length, "exercice")}</span>
       </header>
 
       <div className="pad">

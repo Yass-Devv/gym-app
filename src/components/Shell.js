@@ -83,8 +83,8 @@ export function Logo() {
 export function Mark({ size = 48 }) {
   return (
     <svg className="mark" width={size} height={size} viewBox="0 0 512 512" role="img" aria-label="YASS-GYM">
-      <rect width="512" height="512" rx="112" fill="#ff6a00" />
-      <g fill="none" stroke="#0d0f12" strokeLinecap="round">
+      <rect width="512" height="512" rx="112" fill="var(--acc)" />
+      <g fill="none" stroke="var(--on-acc, #0d0f12)" strokeLinecap="round">
         <path d="M256 400V270" strokeWidth="38" />
         <path d="M256 270L165 157M256 270L347 157" strokeWidth="36" />
         <path d="M126 188L204 126M121 154L171 114M386 188L308 126M391 154L341 114" strokeWidth="28" />
