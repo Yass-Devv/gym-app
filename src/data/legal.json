@@ -1,0 +1,189 @@
+{
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "page": "confidentialite.html",
+    "parts": [
+      {
+        "title": "Données enregistrées",
+        "text": "Ton prénom, ton e-mail, ton mot de passe (stocké sous forme chiffrée, illisible), ton profil sportif (sexe, année de naissance, taille, poids, activités, objectif, niveau, zones sensibles), ta photo de profil si tu en ajoutes une, tes séances et ton historique d'entraînement, tes repas, tes défis et leur suivi, et tes pas (saisis à la main ou comptés par ton téléphone si tu actives le podomètre)."
+      },
+      {
+        "title": "À quoi elles servent",
+        "text": "Uniquement à faire fonctionner l'application : te connecter, adapter les exercices proposés, calculer tes statistiques et afficher ta progression."
+      },
+      {
+        "title": "Données de santé",
+        "text": "Le poids, les zones sensibles, les repas et les pas peuvent renseigner sur ta santé. Les zones sensibles et le podomètre sont facultatifs, et tu peux les désactiver à tout moment dans les réglages. Le podomètre lit uniquement le nombre de pas et le type de déplacement (marche, course, véhicule) mesurés par ton téléphone. Ces données ne servent jamais à de la publicité."
+      },
+      {
+        "title": "Partage",
+        "text": "Tes données ne sont pas vendues. Aucune publicité, aucun traceur publicitaire. Seuls les prestataires nécessaires au service, listés ci-dessous, interviennent."
+      },
+      {
+        "title": "Prestataires",
+        "text": "Render héberge le serveur à Francfort et Supabase la base de données. Brevo envoie l'e-mail contenant ton code si tu oublies ton mot de passe. Pour la recherche de produits, notre serveur transmet à Open Food Facts uniquement les mots recherchés, sans ton identité."
+      },
+      {
+        "title": "Contenus externes",
+        "text": "Les polices (Google Fonts) et certaines images (GitHub, Wikimedia, Open Food Facts) sont chargées directement par ton appareil : ces services reçoivent alors ton adresse IP."
+      },
+      {
+        "title": "Durée de conservation",
+        "text": "Tes données sont gardées tant que ton compte existe. Quand tu le supprimes, elles sont effacées de la base ; d'éventuelles sauvegardes techniques de l'hébergeur peuvent subsister quelques jours."
+      },
+      {
+        "title": "Tes droits",
+        "text": "Tu peux modifier ton profil ou supprimer définitivement ton compte et toutes tes données à tout moment depuis les réglages de l'application. Tu peux aussi demander une copie de tes données à l'adresse de contact, et saisir la CNIL (cnil.fr) si tu estimes que tes droits ne sont pas respectés."
+      },
+      {
+        "title": "Âge minimum",
+        "text": "YASS-GYM s'adresse aux personnes de 13 ans et plus. En France, avant 15 ans, l'accord d'un parent est nécessaire pour créer un compte."
+      },
+      {
+        "title": "Contact",
+        "text": "Pour toute question sur tes données : {contact}",
+        "needsContact": true
+      }
+    ]
+  },
+  "terms": {
+    "title": "Conditions d'utilisation",
+    "page": "conditions.html",
+    "parts": [
+      {
+        "title": "Objet",
+        "text": "YASS-GYM est un carnet d'entraînement : il permet de préparer des séances, de noter ses performances et de suivre sa progression."
+      },
+      {
+        "title": "Santé",
+        "text": "Les exercices, les estimations de calories et l'indice de masse corporelle sont donnés à titre indicatif. Ils ne remplacent pas l'avis d'un médecin ou d'un coach diplômé. En cas de douleur, arrête l'exercice et consulte un professionnel de santé."
+      },
+      {
+        "title": "Zones sensibles",
+        "text": "Le signalement « zone sensible » est une aide visuelle fondée sur les grandes zones du corps sollicitées. Il ne constitue pas un avis médical et ne garantit pas qu'un exercice non signalé soit sans risque pour toi."
+      },
+      {
+        "title": "Compte",
+        "text": "Tu es responsable de la confidentialité de ton mot de passe et des informations que tu saisis."
+      }
+    ]
+  },
+  "sources": {
+    "title": "Sources des calculs",
+    "page": "sources.html",
+    "parts": [
+      {
+        "title": "Métabolisme et besoins caloriques",
+        "text": "Métabolisme de base estimé par l'équation de Mifflin-St Jeor (1990), multiplié par un coefficient d'activité selon le nombre de séances par semaine, puis ajusté selon l'objectif.",
+        "links": [
+          [
+            "Mifflin et al., Am J Clin Nutr, 1990",
+            "https://doi.org/10.1093/ajcn/51.2.241"
+          ]
+        ]
+      },
+      {
+        "title": "Protéines",
+        "text": "De 1,4 à 2 g par kilo de poids de corps selon l'objectif, d'après la prise de position de l'International Society of Sports Nutrition.",
+        "links": [
+          [
+            "Jäger et al., J Int Soc Sports Nutr, 2017",
+            "https://doi.org/10.1186/s12970-017-0177-8"
+          ]
+        ]
+      },
+      {
+        "title": "Indice de masse corporelle",
+        "text": "Poids divisé par la taille au carré, avec les repères de l'Organisation mondiale de la santé pour les adultes. Il ne tient pas compte de la masse musculaire.",
+        "links": [
+          [
+            "OMS : obésité et surpoids",
+            "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
+          ]
+        ]
+      },
+      {
+        "title": "Pas, distance et calories",
+        "text": "Distance estimée d'après la taille, calories actives d'après les équations de marche et de course de l'American College of Sports Medicine. L'objectif de pas est un repère propre à YASS-GYM, adapté au profil.",
+        "links": [
+          [
+            "Nombre de pas et santé : Paluch et al., Lancet Public Health, 2022",
+            "https://doi.org/10.1016/S2468-2667(21)00302-9"
+          ]
+        ]
+      },
+      {
+        "title": "Calories des exercices",
+        "text": "Estimations calculées par YASS-GYM d'après l'exercice, les répétitions et la charge. Pour comparer, le Compendium of Physical Activities publie des valeurs de référence.",
+        "links": [
+          [
+            "Compendium of Physical Activities",
+            "https://pacompendium.com"
+          ]
+        ]
+      },
+      {
+        "title": "Aliments du commerce",
+        "text": "Les valeurs nutritionnelles des produits viennent d'Open Food Facts, une base libre et collaborative (licence ODbL). Elles peuvent contenir des erreurs : en cas de doute, l'étiquette fait foi.",
+        "links": [
+          [
+            "Open Food Facts",
+            "https://fr.openfoodfacts.org"
+          ]
+        ]
+      },
+      {
+        "title": "À retenir",
+        "text": "Ces chiffres sont des estimations, pas un avis médical. Demande l'avis d'un médecin avant de changer ton alimentation ou ton activité, surtout en cas de maladie, de grossesse ou de blessure."
+      }
+    ]
+  },
+  "deletion": {
+    "title": "Supprimer ton compte",
+    "page": "suppression-compte.html",
+    "parts": [
+      {
+        "title": "Depuis l'application ou le site",
+        "text": "Connecte-toi, ouvre Réglages (ta photo en haut de l'accueil), descends tout en bas, puis touche « Supprimer mon compte » et confirme. La suppression est immédiate et définitive."
+      },
+      {
+        "title": "Sans accès à ton compte",
+        "text": "Écris à {contact} depuis l'adresse e-mail de ton compte, avec l'objet « Suppression de compte YASS-GYM ». Ta demande est traitée sous 30 jours.",
+        "needsContact": true
+      },
+      {
+        "title": "Ce qui est supprimé",
+        "text": "Tout : prénom, e-mail, mot de passe, profil sportif, photo, séances, historique, repas, défis et pas. D'éventuelles sauvegardes techniques de l'hébergeur peuvent subsister quelques jours avant d'être effacées."
+      }
+    ]
+  },
+  "support": {
+    "title": "Aide et contact",
+    "page": "aide.html",
+    "parts": [
+      {
+        "title": "Une question, un problème ?",
+        "text": "Écris à {contact} en précisant ton téléphone et ce qui s'est passé.",
+        "needsContact": true
+      },
+      {
+        "title": "L'appli met du temps à se connecter",
+        "text": "Le serveur peut mettre jusqu'à une minute à se réveiller après une période calme. Patiente un instant, puis réessaie."
+      },
+      {
+        "title": "Les pas ne s'affichent pas",
+        "text": "Active le podomètre dans Réglages, puis accepte l'autorisation : « Mouvements et forme » sur iPhone, « Activité physique » sur Android. Il n'est pas disponible dans un navigateur."
+      },
+      {
+        "title": "Supprimer ton compte",
+        "text": "Réglages, tout en bas : « Supprimer mon compte ».",
+        "links": [
+          [
+            "En savoir plus",
+            "https://yass-gym.onrender.com/suppression-compte.html"
+          ]
+        ]
+      }
+    ]
+  }
+}

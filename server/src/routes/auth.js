@@ -47,7 +47,7 @@ const validGoals = (v) => v !== null && typeof v === "object" && !Array.isArray(
 // Chaque champ : colonne SQL + validation. Seuls les champs envoyés sont modifiés.
 const PROFILE_FIELDS = {
   gender:      { col: "gender",        ok: (v) => ["homme", "femme"].includes(v) },
-  birthYear:   { col: "birth_year",    ok: (v) => intBetween(v, 1900, new Date().getFullYear() - 10) },
+  birthYear:   { col: "birth_year",    ok: (v) => intBetween(v, 1900, new Date().getFullYear() - 13) },
   heightCm:    { col: "height_cm",     ok: (v) => intBetween(v, 100, 250) },
   weightKg:    { col: "weight_kg",     ok: (v) => typeof v === "number" && v >= 25 && v <= 300 },
   activities:  { col: "activities",    ok: (v) => Array.isArray(v) && v.length <= ACTIVITIES.length && v.every((a) => ACTIVITIES.includes(a)), toSql: JSON.stringify },

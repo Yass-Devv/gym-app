@@ -100,22 +100,6 @@ export function Avatar({ user, size = 40 }) {
     : <span className="avatar" style={style} aria-hidden="true">{(user?.name || "?").trim().charAt(0).toUpperCase()}</span>;
 }
 
-// Pictogramme « Santé » : un cœur sur une tuile blanche
-export function HealthLogo({ size = 64 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Apple Santé">
-      <defs>
-        <linearGradient id="health-heart" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ff5f8f" />
-          <stop offset="1" stopColor="#ff2d55" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="15" fill="#fff" />
-      <path fill="url(#health-heart)" d="M44.2 13.5c-3.3 0-6 1.6-7.7 4.1-1.7-2.5-4.4-4.1-7.7-4.1-5 0-8.8 4-8.8 9 0 6.600 6.200 11.300 16.500 19.600 10.300-8.300 16.500-13 16.500-19.600 0-5-3.800-9-8.800-9z" />
-    </svg>
-  );
-}
-
 // Pictogramme « Podomètre » : deux empreintes de pas sur une tuile orange
 export function StepsLogo({ size = 64 }) {
   return (

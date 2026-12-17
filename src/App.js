@@ -14,6 +14,7 @@ import Settings      from "./components/Settings";
 import ChallengesPage from "./components/Challengespage";
 import { TabBar }    from "./components/Shell";
 import { syncSteps } from "./steps";
+import { Capacitor, SystemBars } from "@capacitor/core";
 
 // Session en cache local (affichage immédiat), uniquement si un token existe
 const cachedUser = () => (getToken() ? ls.get(SESSION_KEY) : null);
@@ -94,6 +95,11 @@ function App() {
       document.body.style.background = "";
       document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_BG[theme]);
     }
+    // Appli mobile : heure et batterie lisibles sur le fond choisi (DARK = texte clair)
+    if (Capacitor.isNativePlatform()) {
+      const bg = theme === "perso" ? customColors.primary : THEME_BG[theme];
+      SystemBars.setStyle({ style: contrastOn(bg) === "#ffffff" ? "DARK" : "LIGHT" }).catch(() => {});
+    }
     ls.set(THEME_KEY, theme);
     ls.set(THEME_COLORS_KEY, customColors);
   }, [theme, customColors]);
@@ -111,7 +117,8 @@ function App() {
 
   // Au démarrage : on revalide la session auprès de l'API
   useEffect(() => {
-    if (!getToken()) return;
+    // Sans session, on réveille quand même le serveur (il dort après 15 min) : la connexion sera plus rapide
+    if (!getToken()) { api.wake().catch(() => {}); return; }
     api.me()
       .then((u) => {
         saveUser(u);

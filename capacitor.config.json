@@ -1,5 +1,9 @@
 {
   "appId": "com.yassgym.app",
   "appName": "YASS-GYM",
-  "webDir": "build"
+  "webDir": "build",
+  "backgroundColor": "#0b0b0b",
+  "plugins": {
+    "SystemBars": { "style": "DARK" }
+  }
 }

@@ -11,7 +11,7 @@ Une petite application de sport créée avec Create React App. Elle contient plu
 3. Vérifier que `https://yass-gym-api.onrender.com/api/health` répond `{"ok":true}`.
 4. Si Render attribue d'autres adresses, ou avec un nom de domaine : adapter `.env.production` et `CLIENT_URL` dans `render.yaml`.
 
-Applis mobiles : `npm run app:sync` intègre la dernière version du site, puis compiler avec Android Studio ou Xcode.
+Applis mobiles : voir `store/GUIDE.md`. Chaque envoi sur `main` vérifie sur GitHub que les versions iPhone et Android compilent et démarrent.
 
 # Getting Started with Create React App
 

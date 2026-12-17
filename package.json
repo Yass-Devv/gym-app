@@ -20,9 +20,10 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
-    "app:sync": "react-scripts build && cap sync",
-    "app:android": "react-scripts build && cap sync && cap open android",
+    "build": "react-scripts build && node tools/pages-legales.mjs",
+    "app:sync": "npm run build && cap sync",
+    "app:android": "npm run app:sync && cap open android",
+    "app:android:release": "npm run app:sync && cd android && ./gradlew bundleRelease",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

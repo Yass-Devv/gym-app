@@ -148,7 +148,7 @@ const COLOR_PRESETS = [
 
 // ─── Page Profil et réglages ─────────────────────────────────────────────────
 function Settings({ user, theme, onTheme, customColors, onCustomColors, onUser, onBack, onEditProfile, onLogout }) {
-  const [doc, setDoc]       = useState(null);   // "privacy" | "terms"
+  const [doc, setDoc]       = useState(null);   // "privacy" | "terms" | "sources" | "credits"
   const [crop, setCrop]     = useState(null);   // image en cours de cadrage
   const [confirmDel, setConfirmDel] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -346,6 +346,12 @@ function Settings({ user, theme, onTheme, customColors, onCustomColors, onUser, 
         </button>
         <button type="button" className="row no-th" onClick={() => setDoc("terms")}>
           <span><b>Conditions d'utilisation</b></span><span aria-hidden="true">→</span>
+        </button>
+        <button type="button" className="row no-th" onClick={() => setDoc("sources")}>
+          <span><b>Sources des calculs</b></span><span aria-hidden="true">→</span>
+        </button>
+        <button type="button" className="row no-th" onClick={() => setDoc("credits")}>
+          <span><b>Crédits photos</b></span><span aria-hidden="true">→</span>
         </button>
         <div className="row" style={{ gridTemplateColumns: "44px 1fr auto" }}>
           <Mark size={44} />
