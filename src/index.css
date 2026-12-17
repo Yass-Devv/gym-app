@@ -1,10 +1,10 @@
-/* Les polices (Archivo, Bricolage Grotesque) sont chargées depuis public/index.html */
+/* Les polices (Archivo, Bricolage Grotesque) sont intégrées à l'appli, voir src/index.js */
 
 *, *::before, *::after { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: Archivo, Arial, sans-serif;
+  font-family: "Archivo Variable", Arial, sans-serif;
   background: #0b0b0b;
   color: #ece8df;
   -webkit-font-smoothing: antialiased;
