@@ -4,12 +4,12 @@ import { Logo, Icon, plural, fromKg, unitLabel } from "./Shell";
 import { GoalsSheet } from "./Goals";
 import { goalsFor } from "../goals";
 import { dayKey, addDays } from "../data/challenges";
-import { syncSteps, pedometerSupported, pedometerStatus, enablePedometer, pedometerDeniedHelp } from "../steps";
+import { syncSteps, pedometerStatus, enablePedometer, pedometerDeniedHelp } from "../steps";
+import { AppleStepsCard } from "./StepRing";
 
 const toKg = (w, unit) => (unit === "lbs" ? w * 0.453592 : w);
 const nf   = (n) => Math.round(n).toLocaleString("fr-FR");
 const DAY  = 86400000;
-const km   = (n) => (Math.round(n * 10) / 10).toLocaleString("fr-FR");
 
 // ─── CALCUL EVOLUTION ────────────────────────────────────────────────────────
 // Pour un exercice donné dans une séance, on cherche la dernière fois
@@ -57,6 +57,7 @@ function HistoryPage({ user, onUser }) {
 
   const todayKey = dayKey(new Date());
   const loadSteps = () => api.getSteps(addDays(todayKey, -29), todayKey).then(setSteps);
+  const refreshSteps = () => Promise.all([loadSteps(), api.getStats().then(setStats)]).catch(() => {});
 
   useEffect(() => {
     if (!user) return;
@@ -103,7 +104,6 @@ function HistoryPage({ user, onUser }) {
     return { cal, stepCal: st.kcal, steps: st.steps, label: new Date(start).toLocaleDateString("fr-FR", { weekday: "narrow" }) };
   });
   const maxCal = Math.max(...last7.map(d => d.cal + d.stepCal), 1);
-  const maxSteps = Math.max(...last7.map(d => d.steps), 1);
   const stepToday = stepsByDay[todayKey];
   const stepDays = steps.filter((d) => d.steps > 0);
   const stepAvg = stepDays.length ? stepDays.reduce((s, d) => s + d.steps, 0) / stepDays.length : 0;
@@ -177,43 +177,20 @@ function HistoryPage({ user, onUser }) {
               </div>
             </div>
 
-            {/* ── Pas (podomètre du téléphone) ── */}
-            <section className="steps-card">
-              <div className="goal-top mono"><span>Pas aujourd'hui</span>{stepAvg > 0 && <span>Moyenne : {nf(stepAvg)} / jour</span>}</div>
-              {steps.length > 0 || pedo?.enabled ? (
-                <>
-                  <div className="disp big">{nf(stepToday?.steps || 0)}<span> pas</span></div>
-                  <p className="mono dim">
-                    {km(stepToday?.km || 0)} km · <span className="acc">{nf(stepToday?.kcal || 0)} kcal actives</span>
-                    {stepToday?.runSteps > 0 && ` · dont ${nf(stepToday.runSteps)} en courant`}
-                  </p>
-                  <div className="mini" aria-label="Pas des 7 derniers jours">
-                    {last7.map((d, i) => (
-                      <div key={i}>
-                        {d.steps >= 1000 ? `${Math.round(d.steps / 1000)}k` : d.steps || ""}
-                        <i style={{ height: Math.max(3, (d.steps / maxSteps) * 38) }} />
-                      </div>
-                    ))}
-                  </div>
-                  {stepToday?.rejected > 0 && (
-                    <p className="hint">{nf(stepToday.rejected)} pas ignorés aujourd'hui : comptés pendant un trajet en véhicule ou trop rapides pour être de vrais pas.</p>
-                  )}
-                  <p className="hint">Calories actives : ce que tes pas brûlent en plus du repos, d'après ta taille, ton poids et ton allure. Elles comptent dans ton objectif du mois.</p>
-                </>
-              ) : pedo?.available ? (
-                <>
-                  <p className="hint">Ton téléphone peut compter tes pas, même appli fermée. Les trajets en voiture, bus, train ou avion sont écartés.</p>
-                  <button type="button" className="btn" onClick={turnOnPedometer}><span>Activer le podomètre</span><span aria-hidden="true">→</span></button>
-                  {pedoErr && <div className="alert" role="alert" style={{ marginTop: 10 }}>{pedoErr}</div>}
-                </>
-              ) : (
-                <p className="hint">
-                  {pedometerSupported()
-                    ? "Ce téléphone n'a pas de podomètre."
-                    : "Le podomètre fonctionne dans l'appli YASS-GYM pour Android et iPhone : il compte tes pas avec le capteur du téléphone et les ajoute ici."}
-                </p>
-              )}
-            </section>
+            {/* ── Pas (style Apple Forme : anneau animé, objectif taille/poids, calories) ── */}
+            <AppleStepsCard
+              user={user}
+              onUser={onUser}
+              todayKey={todayKey}
+              stepToday={stepToday}
+              last7={last7}
+              stepAvg={stepAvg}
+              pedo={pedo}
+              pedoErr={pedoErr}
+              onEnablePedometer={turnOnPedometer}
+              onStepsSaved={refreshSteps}
+              onEditGoal={() => setEditGoal(true)}
+            />
 
             <div className="chips" role="tablist">
               {[["seances", "Séances"], ["progres", "Progression"]].map(([key, label]) => (
@@ -309,7 +286,7 @@ function HistoryPage({ user, onUser }) {
         )}
       </div>
 
-      {editGoal && <GoalsSheet user={user} keys={["burn"]} opts={goalOpts} onUser={onUser} onClose={() => setEditGoal(false)} />}
+      {editGoal && <GoalsSheet user={user} keys={["burn", "steps"]} opts={goalOpts} onUser={onUser} onClose={() => setEditGoal(false)} />}
     </div>
   );
 }

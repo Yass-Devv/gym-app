@@ -540,3 +540,174 @@ input { font: inherit; color: inherit; }
 .steps-card { margin: 26px 0 4px; padding-top: 16px; border-top: 1px solid var(--trait); }
 .steps-card .big { margin-top: 4px; }
 .steps-card .btn { margin-top: 6px; }
+
+/* ── Pas style Apple Forme / Santé ─────────────────────────── */
+.apple-steps {
+  margin: 24px 0 6px;
+  padding: 18px 18px 16px;
+  border-top: 0;
+  border-radius: 22px;
+  background: radial-gradient(circle at 18% 22%, color-mix(in srgb, var(--acc) 11%, var(--carbone)), var(--carbone) 64%);
+  border: 1px solid var(--trait);
+}
+.apple-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  margin-bottom: 16px; flex-wrap: wrap;
+}
+.apple-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--acc); font-size: 11.5px; margin-bottom: 3px;
+}
+.apple-title {
+  font-family: Archivo, sans-serif; font-stretch: 70%; font-weight: 800;
+  font-size: 22px; line-height: 1.05; letter-spacing: -.01em;
+}
+.apple-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.apple-status {
+  padding: 5px 9px; border-radius: 999px;
+  border: 1px solid var(--trait2); color: var(--gris); font-size: 10.5px;
+}
+.apple-status.on {
+  border-color: color-mix(in srgb, #30d158 65%, transparent);
+  color: #30d158;
+  background: color-mix(in srgb, #30d158 14%, transparent);
+}
+
+.apple-hero {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 18px;
+}
+@media (max-width: 400px) {
+  .apple-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .apple-stats { width: 100%; }
+}
+
+/* Cercle d'activité animé façon Apple Watch */
+.apple-ring { position: relative; display: grid; place-items: center; flex: none; }
+.apple-ring-svg { width: 100%; height: 100%; overflow: visible; }
+.apple-ring-track { stroke: color-mix(in srgb, var(--acc) 18%, var(--trait)); }
+.apple-ring-orbit {
+  transform-origin: 90px 90px;
+  animation: apple-orbit 9s linear infinite;
+  opacity: .55;
+}
+.apple-ring.active .apple-ring-orbit { opacity: .9; animation-duration: 6s; }
+.apple-ring-arc {
+  transition: stroke-dashoffset .85s cubic-bezier(.22, 1, .36, 1);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--acc) 45%, transparent));
+}
+.apple-ring.done .apple-ring-arc {
+  filter: drop-shadow(0 0 12px color-mix(in srgb, #ffd60a 55%, var(--acc)));
+}
+.apple-ring-tip-group { transition: transform .85s cubic-bezier(.22, 1, .36, 1); }
+.apple-ring-tip {
+  fill: #fff8ea;
+  filter: drop-shadow(0 0 6px var(--acc));
+}
+@keyframes apple-orbit { to { transform: rotate(360deg); } }
+
+.apple-ring-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; pointer-events: none; padding: 14px;
+}
+.apple-ring-icon { color: var(--acc); margin-bottom: 3px; }
+.apple-ring-val { font-size: 31px; line-height: .95; }
+.apple-ring-goal { font-size: 10.5px; margin-top: 3px; }
+.apple-ring-pct { font-size: 11px; color: var(--acc); margin-top: 2px; }
+.apple-ring.compact .apple-ring-center { padding: 8px; }
+.apple-ring.compact .apple-ring-icon { margin-bottom: 1px; }
+.apple-ring.compact .apple-ring-pct { font-size: 10px; margin-top: 0; }
+
+/* Métriques calculées à côté du cercle */
+.apple-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.apple-stat {
+  background: color-mix(in srgb, var(--noir) 55%, transparent);
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  padding: 9px 11px;
+  display: grid; gap: 2px; text-align: left;
+}
+.apple-stat .mono { font-size: 10.5px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.apple-stat b { font-size: 22px; line-height: 1.05; }
+.apple-stat b span { font-size: .52em; color: var(--gris); font-weight: 700; }
+.apple-inline-edit { color: var(--acc); text-transform: uppercase; font-size: 10px; letter-spacing: .04em; }
+.apple-inline-edit:hover { text-decoration: underline; }
+
+.apple-goal-note { margin-top: 14px; font-size: 11.5px; text-align: center; }
+
+/* Formulaire rapide taille / poids */
+.apple-body-form {
+  margin-top: 14px; padding: 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--noir) 72%, transparent);
+  border: 1px solid var(--trait2);
+  animation: rise .2s ease-out;
+}
+.apple-body-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--gris); margin-bottom: 6px; }
+.apple-body-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.apple-body-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin-top: 12px; }
+.apple-body-actions .btn { min-height: 44px; font-size: 13px; margin-top: 0; }
+
+/* Contrôles d'ajustement manuel des pas */
+.apple-controls {
+  margin-top: 14px; padding-top: 14px;
+  border-top: 1px solid var(--trait);
+}
+.apple-controls-top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--gris); margin-bottom: 8px; }
+.apple-slider {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 6px; border-radius: 999px;
+  background: var(--trait); outline: none; margin: 4px 0 12px;
+}
+.apple-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--acc); border: 2px solid #fff8ea;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .4); cursor: pointer;
+}
+.apple-slider::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--acc); border: 2px solid #fff8ea; cursor: pointer;
+}
+.apple-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.apple-chip {
+  flex: 1 1 auto; min-height: 36px; padding: 0 10px;
+  border-radius: 999px; border: 1px solid var(--trait2);
+  background: color-mix(in srgb, var(--noir) 50%, transparent);
+  font: 700 12px var(--label); letter-spacing: .02em;
+  transition: border-color .15s, background .15s, color .15s, transform .1s;
+}
+.apple-chip:hover:not(:disabled) { border-color: var(--acc); color: var(--acc); }
+.apple-chip:active:not(:disabled) { transform: scale(.96); }
+.apple-chip:disabled { opacity: .35; cursor: not-allowed; }
+.apple-chip.accent {
+  background: color-mix(in srgb, var(--acc) 18%, transparent);
+  border-color: color-mix(in srgb, var(--acc) 55%, transparent);
+  color: var(--acc);
+}
+
+/* Mini-barres 7 jours */
+.apple-week { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--trait); }
+.apple-mini { height: 74px; margin: 6px 0 4px; gap: 6px; }
+.apple-mini div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; height: 100%; }
+.apple-mini i { width: 100%; border-radius: 6px 6px 3px 3px; transition: height .35s ease; }
+.apple-mini div.reached i { background: linear-gradient(180deg, #ffd60a, var(--acc)); }
+.apple-mini em { font-style: normal; font-size: 10px; color: var(--gris); }
+
+/* Carte compacte sur l'accueil */
+.apple-home-card {
+  width: 100%; margin: 18px 0 2px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 12% 50%, color-mix(in srgb, var(--acc) 12%, var(--carbone)), var(--carbone) 70%);
+  border: 1px solid var(--trait);
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
+  text-align: left;
+  transition: border-color .15s, transform .12s;
+}
+.apple-home-card:hover { border-color: var(--acc); }
+.apple-home-card:active { transform: scale(.985); }
+.apple-home-meta { display: grid; gap: 2px; min-width: 0; }
+.apple-home-meta .mono { font-size: 11px; }
+.apple-home-meta b { font-size: 24px; line-height: 1.02; }
+.apple-home-meta b span { font-size: .6em; }

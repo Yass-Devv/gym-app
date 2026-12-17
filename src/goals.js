@@ -8,6 +8,7 @@ export const GOAL_FIELDS = {
   carbs:   { label: "Glucides par jour",  unit: "g",    min: 20,  max: 900 },
   fat:     { label: "Lipides par jour",   unit: "g",    min: 10,  max: 300 },
   burn:    { label: "Calories dépensées par mois", unit: "kcal", min: 200, max: 30000 },
+  steps:   { label: "Pas par jour",       unit: "pas",  min: 1000, max: 30000 },
 };
 
 // Protéines par kilo de poids de corps, selon l'objectif
@@ -31,12 +32,49 @@ function dailyKcal(user) {
   return step(maintenanceKcal(user) + shift, 50);
 }
 
-// Calories actives d'une journée de marche type (7 500 pas), même calcul que server/src/routes/steps.js
+// Mensurations effectives pour les calculs (avec valeurs par défaut selon le sexe)
+export function bodyMetrics(user) {
+  const female = user?.gender === "femme";
+  const heightCm = Number(user?.heightCm) || (female ? 165 : 177);
+  const weightKg = Number(user?.weightKg) || (female ? 62 : 75);
+  const heightM = heightCm / 100;
+  const bmi = weightKg / (heightM * heightM);
+  const walkStride = heightM * (female ? 0.413 : 0.415);
+  const runStride = heightM * 0.58;
+  return { heightCm, weightKg, heightM, bmi, walkStride, runStride };
+}
+
+// Objectif de pas quotidien calculé selon la taille, le poids (IMC) et l'objectif sportif
+export function autoStepGoal(user) {
+  const { heightM, bmi } = bodyMetrics(user);
+  const goalShift = user?.goal === "perte-poids" ? 1800
+    : user?.goal === "endurance" ? 1500
+    : user?.goal === "prise-muscle" ? -500
+    : 500;
+  const strideAdj = Math.round((1.75 - heightM) * 2400);
+  const bmiAdj = Math.max(-600, Math.min(1800, Math.round((bmi - 22) * 140)));
+  const raw = 7500 + goalShift + strideAdj + bmiAdj;
+  return Math.max(4000, Math.min(15000, step(raw, 100)));
+}
+
+// Distance (km), calories actives (kcal) et durée estimée d'après taille, poids et allure (même formule que server/src/routes/steps.js)
+export function stepEnergy({ steps = 0, runSteps = 0 }, user) {
+  const safeSteps = Math.max(0, Math.round(steps));
+  const safeRun = Math.min(safeSteps, Math.max(0, Math.round(runSteps)));
+  const { weightKg, walkStride, runStride } = bodyMetrics(user);
+  const walkSteps = safeSteps - safeRun;
+  const walkKm = (walkSteps * walkStride) / 1000;
+  const runKm = (safeRun * runStride) / 1000;
+  return {
+    km: Math.round((walkKm + runKm) * 100) / 100,
+    kcal: Math.round(weightKg * (walkKm * 0.5 + runKm * 1.0)),
+    minutes: Math.round(walkSteps / 105 + safeRun / 160),
+  };
+}
+
+// Calories actives d'une journée correspondant à l'objectif de pas du profil
 export function walkDayKcal(user) {
-  const heightM = (user?.heightCm || (user?.gender === "femme" ? 165 : 177)) / 100;
-  const kg = user?.weightKg || (user?.gender === "femme" ? 62 : 75);
-  const km = (7500 * heightM * (user?.gender === "femme" ? 0.413 : 0.415)) / 1000;
-  return km * 0.5 * kg;
+  return stepEnergy({ steps: autoStepGoal(user), runSteps: 0 }, user).kcal;
 }
 
 // opts.steps : la personne utilise le podomètre, ses pas comptent dans la dépense du mois
@@ -52,8 +90,9 @@ export function autoGoals(user, opts = {}) {
   const push = user?.goal === "perte-poids" || user?.goal === "endurance" ? 1.25 : 1;
   const walk = opts.steps ? 30 * walkDayKcal(user) : 0;
   const burn = Math.min(30000, step((user?.daysPerWeek || 3) * 4.3 * 130 * push + walk, 50));
+  const steps = autoStepGoal(user);
 
-  return { kcal, protein, carbs, fat, burn };
+  return { kcal, protein, carbs, fat, burn, steps };
 }
 
 export const goalsFor = (user, opts) => ({ ...autoGoals(user, opts), ...(user?.goals || {}) });

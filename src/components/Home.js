@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../api";
 import { Logo, Mark, Avatar, Icon, LoginPill, Go, photo, catPhoto, plural } from "./Shell";
+import { StepRing } from "./StepRing";
+import { autoStepGoal, goalsFor, stepEnergy } from "../goals";
+import { dayKey } from "../data/challenges";
 
 const JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 const WEEK  = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
@@ -35,13 +38,16 @@ function Dashboard({ user, onGoExercises, onGoSeance, onGoHistory, onGoSettings,
   const [seances, setSeances] = useState([]);
   const [hist, setHist]       = useState([]);
   const [stats, setStats]     = useState({ totalCal: 0, totalSessions: 0, streak: 0 });
+  const [todayStep, setTodayStep] = useState(null);
   const [error, setError]     = useState("");
   const [running, setRunning] = useState(0); // défis en cours
 
   useEffect(() => {
+    const today = dayKey(new Date());
     Promise.all([api.getSeances(), api.getHistory(), api.getStats()])
       .then(([s, h, st]) => { setSeances(s); setHist(h); setStats(st); })
       .catch((err) => setError(err.status ? err.message : "Serveur injoignable."));
+    api.getSteps(today, today).then((rows) => setTodayStep(rows[0] || null)).catch(() => {});
     api.getChallenges().then((rows) => setRunning(rows.filter((c) => c.status === "active").length)).catch(() => {});
   }, []);
 
@@ -63,6 +69,9 @@ function Dashboard({ user, onGoExercises, onGoSeance, onGoHistory, onGoSettings,
   const nextCount = next ? (next.seance.exercises || []).length : 0;
   const nextCat   = next?.seance.exercises?.[0]?.ex?.cat;
   const dateLabel = now.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+  const stepGoal  = goalsFor(user).steps || autoStepGoal(user);
+  const curSteps  = todayStep?.steps || 0;
+  const stepInfo  = stepEnergy({ steps: curSteps, runSteps: todayStep?.runSteps || 0 }, user);
 
   return (
     <div className="screen with-tabs">
@@ -110,9 +119,21 @@ function Dashboard({ user, onGoExercises, onGoSeance, onGoHistory, onGoSettings,
 
         <div className="kpis">
           <div><b className="disp">{stats.totalSessions}</b><span className="mono dim">Séance{stats.totalSessions > 1 ? "s" : ""}</span></div>
-          <div><b className="disp">{stats.totalCal.toLocaleString("fr-FR")}</b><span className="mono dim">Kcal</span></div>
+          <div><b className="disp">{(stats.totalCal + (stats.stepsKcal || 0)).toLocaleString("fr-FR")}</b><span className="mono dim">Kcal</span></div>
           <div><b className="disp">{stats.streak}</b><span className="mono dim">Jour{stats.streak > 1 ? "s" : ""} de suite</span></div>
         </div>
+
+        <button type="button" className="apple-home-card" onClick={onGoHistory}>
+          <StepRing steps={curSteps} goal={stepGoal} size={74} compact />
+          <span className="apple-home-meta">
+            <span className="mono dim">Pas aujourd'hui</span>
+            <b className="disp">{curSteps.toLocaleString("fr-FR")} <span className="dim">/ {stepGoal.toLocaleString("fr-FR")}</span></b>
+            <span className="mono">
+              <span className="acc">{stepInfo.kcal.toLocaleString("fr-FR")} kcal</span> · {(Math.round(stepInfo.km * 10) / 10).toLocaleString("fr-FR")} km
+            </span>
+          </span>
+          <Go />
+        </button>
 
         <div className="sec"><span className="mono dim">Raccourcis</span></div>
         <button type="button" className="row short" onClick={onGoExercises}>

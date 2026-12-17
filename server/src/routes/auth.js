@@ -36,7 +36,7 @@ const SENSITIVE  = ["cou", "epaules", "coudes", "poignets", "dos", "lombaires", 
 const MAX_AVATAR = 200000; // caractères (≈ 150 Ko d'image)
 
 // Objectifs choisis à la main (doivent correspondre à GOAL_FIELDS dans src/goals.js). Un objectif absent reste calculé.
-const GOAL_LIMITS = { kcal: [800, 6000], protein: [20, 400], carbs: [20, 900], fat: [10, 300], burn: [200, 30000] };
+const GOAL_LIMITS = { kcal: [800, 6000], protein: [20, 400], carbs: [20, 900], fat: [10, 300], burn: [200, 30000], steps: [1000, 30000] };
 
 const intBetween = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const validGoals = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
