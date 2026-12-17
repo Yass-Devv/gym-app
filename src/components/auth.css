@@ -21,6 +21,8 @@
 .lg-switch { margin-top: 18px; text-align: center; color: var(--gris); }
 .lg-switch button { color: var(--os); font: inherit; letter-spacing: inherit; text-transform: inherit; padding: 8px 4px; }
 
+.lg-doc { color: var(--os); font: inherit; padding: 0; text-decoration: underline; }
+
 /* ── PARCOURS D'ACCUEIL ────────────────────────────────────── */
 .ob-screen { display: flex; flex-direction: column; }
 .ob-progress { height: 2px; background: var(--trait); margin: 0 20px; }

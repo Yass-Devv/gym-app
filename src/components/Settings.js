@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import BodyZones from "./BodyZones";
-import { Avatar, StepsLogo, Mark, fromKg, unitLabel, Back } from "./Shell";
+import LegalDoc from "./Legal";
+import { Avatar, StepsLogo, Mark, fromKg, unitLabel, Back, Close } from "./Shell";
 import { pedometerStatus, enablePedometer, disablePedometer, syncSteps, pedometerDeniedHelp } from "../steps";
 
 // ─── Podomètre du téléphone ──────────────────────────────────────────────────
@@ -44,29 +45,6 @@ function PedometerRow() {
 
 const APP_VERSION = "1.0.0";
 const fr = (n) => String(n).replace(".", ",");
-
-// ─── Textes légaux (brouillons à faire relire avant publication) ─────────────
-const DOCS = {
-  privacy: {
-    title: "Politique de confidentialité",
-    parts: [
-      ["Données enregistrées", "Ton prénom, ton e-mail, ton mot de passe (stocké sous forme chiffrée, illisible), ton profil sportif (sexe, année de naissance, taille, poids, activités, objectif, niveau, zones sensibles), ta photo de profil si tu en ajoutes une, tes séances et ton historique d'entraînement."],
-      ["À quoi elles servent", "Uniquement à faire fonctionner l'application : te connecter, adapter les exercices proposés, calculer tes statistiques et afficher ta progression."],
-      ["Partage", "Tes données ne sont ni vendues ni transmises à des tiers. Aucune publicité, aucun traceur publicitaire."],
-      ["Apple Santé", "Aucune donnée n'est lue ni écrite dans Apple Santé pour le moment. Si la synchronisation est proposée plus tard, elle te sera demandée explicitement et restera désactivable."],
-      ["Tes droits", "Tu peux modifier ton profil à tout moment depuis les réglages. Pour obtenir une copie de tes données ou supprimer ton compte, contacte l'éditeur de l'application."],
-    ],
-  },
-  terms: {
-    title: "Conditions d'utilisation",
-    parts: [
-      ["Objet", "YASS-GYM est un carnet d'entraînement : il permet de préparer des séances, de noter ses performances et de suivre sa progression."],
-      ["Santé", "Les exercices, les estimations de calories et l'indice de masse corporelle sont donnés à titre indicatif. Ils ne remplacent pas l'avis d'un médecin ou d'un coach diplômé. En cas de douleur, arrête l'exercice et consulte un professionnel de santé."],
-      ["Zones sensibles", "Le signalement « zone sensible » est une aide visuelle fondée sur les grandes zones du corps sollicitées. Il ne constitue pas un avis médical et ne garantit pas qu'un exercice non signalé soit sans risque pour toi."],
-      ["Compte", "Tu es responsable de la confidentialité de ton mot de passe et des informations que tu saisis."],
-    ],
-  },
-};
 
 // ─── Recadrage de la photo de profil ─────────────────────────────────────────
 const VIEW = 260;  // taille de la zone de cadrage à l'écran
@@ -172,6 +150,9 @@ const COLOR_PRESETS = [
 function Settings({ user, theme, onTheme, customColors, onCustomColors, onUser, onBack, onEditProfile, onLogout }) {
   const [doc, setDoc]       = useState(null);   // "privacy" | "terms"
   const [crop, setCrop]     = useState(null);   // image en cours de cadrage
+  const [confirmDel, setConfirmDel] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [delErr, setDelErr] = useState("");
   const [saving, setSaving] = useState(false);
   const [toast, setToast]   = useState("");
   const fileRef = useRef(null);
@@ -204,27 +185,25 @@ function Settings({ user, theme, onTheme, customColors, onCustomColors, onUser, 
   };
   const closeCrop = () => { if (crop) URL.revokeObjectURL(crop.src); setCrop(null); };
 
+  const handleDeleteAccount = async () => {
+    if (deleting) return;
+    setDeleting(true);
+    setDelErr("");
+    try {
+      await disablePedometer().catch(() => {});
+      await api.deleteAccount();
+      onLogout();
+    } catch (err) {
+      setDelErr(err.status ? err.message : "Impossible de supprimer le compte.");
+      setDeleting(false);
+    }
+  };
   const zones = user.sensitiveZones || [];
   const toggleZone = (id) =>
     save({ sensitiveZones: zones.includes(id) ? zones.filter((z) => z !== id) : [...zones, id] });
 
   // ── Texte légal ──
-  if (doc) {
-    const d = DOCS[doc];
-    return (
-      <div className="screen">
-        <header className="bar">
-          <Back label="Réglages" onClick={() => setDoc(null)} />
-        </header>
-        <div className="pad legal">
-          <h1 className="disp h1">{d.title}</h1>
-          {d.parts.map(([t, body]) => (
-            <section key={t}><h2 className="mono acc">{t}</h2><p>{body}</p></section>
-          ))}
-        </div>
-      </div>
-    );
-  }
+  if (doc) return <LegalDoc doc={doc} backLabel="Réglages" onBack={() => setDoc(null)} />;
 
   const age = user.birthYear ? new Date().getFullYear() - user.birthYear : null;
   const summary = [
@@ -374,10 +353,44 @@ function Settings({ user, theme, onTheme, customColors, onCustomColors, onUser, 
           <span className="mono dim">v{APP_VERSION}</span>
         </div>
 
-        <button type="button" className="btn ghost center" style={{ margin: "28px 0 40px" }} onClick={onLogout}>
+        <button type="button" className="btn ghost center" style={{ margin: "28px 0 12px" }} onClick={onLogout}>
           Déconnexion
         </button>
+
+        <button type="button" className="btn danger-ghost center" style={{ margin: "0 0 40px" }}
+          onClick={() => { setDelErr(""); setConfirmDel(true); }}>
+          Supprimer mon compte
+        </button>
       </div>
+
+      {confirmDel && (
+        <div className="sheet-bg top" onClick={() => !deleting && setConfirmDel(false)}>
+          <div className="sheet" role="dialog" aria-label="Supprimer mon compte" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-head">
+              <div className="sec" style={{ margin: 0 }}>
+                <span className="mono danger-txt">Action irréversible</span>
+                <Close onClick={() => !deleting && setConfirmDel(false)} />
+              </div>
+              <h3 className="disp" style={{ margin: "2px 0 8px" }}>Supprimer mon compte</h3>
+            </div>
+            <div className="sheet-scroll">
+              <p className="hint" style={{ marginTop: 4 }}>
+                Ton profil, tes séances, ton historique d'entraînement, tes repas, tes défis et tes pas seront définitivement supprimés.
+              </p>
+              {delErr && <div className="alert" role="alert">{delErr}</div>}
+            </div>
+            <div className="sheet-foot">
+              <button type="button" className="btn ghost center" disabled={deleting} onClick={() => setConfirmDel(false)}>
+                Annuler
+              </button>
+              <button type="button" className="btn danger" disabled={deleting} onClick={handleDeleteAccount}>
+                <span>{deleting ? "Suppression…" : "Supprimer"}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {crop && (
         <CropSheet img={crop} saving={saving} onCancel={closeCrop}

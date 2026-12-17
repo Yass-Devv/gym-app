@@ -33,9 +33,12 @@ export const api = {
   // Auth
   register:  (name, email, password) => request("/auth/register", { method: "POST", body: { name, email, password } }),
   login:     (email, password)       => request("/auth/login",    { method: "POST", body: { email, password } }),
-  me:        ()                      => request("/auth/me"),
-  setGender: (gender)                => request("/auth/me", { method: "PATCH", body: { gender } }),
-  updateProfile: (profile)           => request("/auth/me", { method: "PATCH", body: profile }),
+  forgotPassword: (email)                => request("/auth/forgot", { method: "POST", body: { email } }),
+  resetPassword:  (email, code, password) => request("/auth/reset", { method: "POST", body: { email, code, password } }),
+  me:            ()                      => request("/auth/me"),
+  setGender:     (gender)                => request("/auth/me", { method: "PATCH", body: { gender } }),
+  updateProfile: (profile)               => request("/auth/me", { method: "PATCH", body: profile }),
+  deleteAccount: ()                      => request("/auth/me", { method: "DELETE" }),
 
   // Séances programmées
   getSeances:   ()           => request("/seances"),

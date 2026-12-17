@@ -1,7 +1,9 @@
 import { Router } from "express";
+import { createHash, randomInt } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { query } from "../db/pool.js";
 import { signToken, requireAuth } from "../middleware/auth.js";
+import { mailReady, sendMail } from "../mail.js";
 
 const router = Router();
 const isValidEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -102,6 +104,79 @@ router.post("/login", async (req, res) => {
   res.json({ token: signToken(user), user: publicUser(user) });
 });
 
+// ─── Mot de passe oublié ─────────────────────────────────────────────────────
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sans 0/O, 1/I/L : faciles à confondre
+const CODE_MINUTES = 15;
+const CODE_ATTEMPTS = 5;
+const hashCode = (c) => createHash("sha256").update(c).digest("hex");
+
+async function sendResetCode(email) {
+  const { rows: [user] } = await query("SELECT id, email FROM users WHERE email = $1", [email]);
+  if (!user) return;
+  const code = Array.from({ length: 8 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("");
+  // Un code par minute au plus : évite d'inonder la boîte mail de quelqu'un
+  const { rowCount } = await query(
+    `INSERT INTO password_resets (user_id, code_hash) VALUES ($1, $2)
+     ON CONFLICT (user_id) DO UPDATE SET code_hash = $2, attempts = 0, created_at = now()
+     WHERE password_resets.created_at < now() - interval '1 minute'`,
+    [user.id, hashCode(code)]
+  );
+  if (!rowCount) return;
+  try {
+    await sendMail({
+      to: user.email,
+      subject: "Ton code YASS-GYM",
+      text: `Ton code pour choisir un nouveau mot de passe : ${code}\n\nIl est valable ${CODE_MINUTES} minutes. `
+        + "Si tu n'as rien demandé, ignore cet e-mail : ton mot de passe ne change pas.",
+    });
+  } catch (err) {
+    await query("DELETE FROM password_resets WHERE user_id = $1", [user.id]); // permet de redemander tout de suite
+    throw err;
+  }
+}
+
+// POST /api/auth/forgot  { email } — réponse identique et immédiate que le compte existe ou non
+router.post("/forgot", (req, res) => {
+  const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+  if (!isValidEmail(email)) return res.status(400).json({ error: "Email invalide." });
+  if (!mailReady()) return res.status(503).json({ error: "L'envoi d'e-mails est indisponible pour le moment." });
+  res.status(204).end();
+  sendResetCode(email).catch((err) => console.error("Code de réinitialisation non envoyé :", err.message));
+});
+
+// POST /api/auth/reset  { email, code, password }
+router.post("/reset", async (req, res) => {
+  const { password } = req.body ?? {};
+  const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+  const code  = typeof req.body?.code === "string" ? req.body.code.replace(/[\s-]/g, "").toUpperCase() : "";
+  if (typeof password !== "string" || password.length < MIN_PASSWORD)
+    return res.status(400).json({ error: `Minimum ${MIN_PASSWORD} caractères.` });
+  if (Buffer.byteLength(password) > MAX_PASSWORD)
+    return res.status(400).json({ error: "Mot de passe trop long." });
+
+  // Chaque essai est compté avant la comparaison : impossible de dépasser la limite en parallèle
+  const { rows: [reset] } = await query(
+    `UPDATE password_resets r SET attempts = attempts + 1 FROM users u
+     WHERE u.id = r.user_id AND u.email = $1 AND r.attempts < $2
+       AND r.created_at > now() - make_interval(mins => $3)
+     RETURNING r.user_id, r.code_hash`,
+    [email, CODE_ATTEMPTS, CODE_MINUTES]
+  );
+  if (!reset || reset.code_hash !== hashCode(code)) {
+    return res.status(400).json({ error: "Code incorrect ou expiré." });
+  }
+  const hash = await bcrypt.hash(password, 12);
+  // Code effacé et mot de passe changé ensemble : un code ne sert qu'une fois
+  const { rows: [user] } = await query(
+    `WITH used AS (DELETE FROM password_resets WHERE user_id = $1 AND code_hash = $2 RETURNING user_id)
+     UPDATE users SET password_hash = $3, token_version = token_version + 1
+     WHERE id IN (SELECT user_id FROM used) RETURNING *`,
+    [reset.user_id, reset.code_hash, hash]
+  );
+  if (!user) return res.status(400).json({ error: "Code incorrect ou expiré." });
+  res.json({ token: signToken(user), user: publicUser(user) });
+});
+
 // GET /api/auth/me
 router.get("/me", requireAuth, async (req, res) => {
   const { rows } = await query("SELECT * FROM users WHERE id = $1", [req.user.id]);
@@ -132,6 +207,13 @@ router.patch("/me", requireAuth, async (req, res) => {
   );
   if (!rows[0]) return res.status(404).json({ error: "Utilisateur introuvable" });
   res.json(publicUser(rows[0]));
+});
+
+// DELETE /api/auth/me — supprime définitivement le compte et toutes ses données (ON DELETE CASCADE)
+router.delete("/me", requireAuth, async (req, res) => {
+  const { rowCount } = await query("DELETE FROM users WHERE id = $1", [req.user.id]);
+  if (rowCount === 0) return res.status(404).json({ error: "Utilisateur introuvable" });
+  res.status(204).end();
 });
 
 export default router;

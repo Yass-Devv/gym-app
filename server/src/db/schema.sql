@@ -8,6 +8,17 @@ CREATE TABLE IF NOT EXISTS users (
   created_at    TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
+-- Numéro de session : augmenté au changement de mot de passe, ce qui déconnecte tous les appareils
+ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
+
+-- Mot de passe oublié : un seul code valable par compte, stocké haché
+CREATE TABLE IF NOT EXISTS password_resets (
+  user_id    INTEGER     PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  code_hash  TEXT        NOT NULL,
+  attempts   SMALLINT    NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 -- Séances programmées (modèles : nom, jour, liste d'exercices)
 CREATE TABLE IF NOT EXISTS seances (
   id          SERIAL PRIMARY KEY,

@@ -47,6 +47,8 @@ app.use("/api", limiter(1, 300, "Trop de requêtes, réessaie dans une minute.")
 const authLimiter = limiter(15, 20, "Trop de tentatives, réessaie dans quelques minutes.");
 app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/register", authLimiter);
+app.use("/api/auth/forgot", authLimiter);
+app.use("/api/auth/reset", authLimiter);
 
 // Les réponses contiennent des données personnelles : jamais de mise en cache
 app.use("/api", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });

@@ -92,6 +92,9 @@ input { font: inherit; color: inherit; }
 .btn:active:not(:disabled) { transform: scale(.985); }
 .btn:disabled { opacity: .35; cursor: not-allowed; }
 .btn.ghost { background: none; color: var(--os); border: 1px solid var(--trait2); }
+.btn.danger { background: #ff3b30; color: #ffffff; }
+.btn.danger-ghost { background: none; color: #ff453a; border: 1px solid color-mix(in srgb, #ff453a 45%, var(--trait2)); }
+.danger-txt { color: #ff453a; }
 .btn.center { justify-content: center; }
 .sq {
   width: 36px; height: 36px; flex: none;

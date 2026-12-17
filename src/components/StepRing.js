@@ -341,35 +341,37 @@ export function AppleStepsCard({
         </form>
       )}
 
-      {/* Contrôles interactifs pour ajuster / tester les pas en direct (sur web ou en complément) */}
-      <div className="apple-controls">
-        <div className="apple-controls-top mono">
-          <span>Ajuster les pas du jour</span>
-          <span className="acc">
-            {savingSteps ? "Enregistrement…" : saveState || `${nf(draftSteps)} pas`}
-          </span>
+      {/* Contrôles d'ajustement manuel des pas (masqués quand le podomètre du téléphone est actif) */}
+      {!pedo?.enabled && (
+        <div className="apple-controls">
+          <div className="apple-controls-top mono">
+            <span>Ajuster les pas du jour</span>
+            <span className="acc">
+              {savingSteps ? "Enregistrement…" : saveState || `${nf(draftSteps)} pas`}
+            </span>
+          </div>
+          <input
+            type="range"
+            className="ob-range apple-slider"
+            min="0"
+            max={sliderMax}
+            step="100"
+            value={Math.min(sliderMax, draftSteps)}
+            aria-label="Nombre de pas du jour"
+            onChange={(e) => handleSliderChange(e.target.value)}
+          />
+          <div className="apple-quick">
+            <button type="button" className="apple-chip" onClick={() => bumpSteps(-500)} disabled={draftSteps <= 0}>−500</button>
+            <button type="button" className="apple-chip" onClick={() => bumpSteps(500)}>+500</button>
+            <button type="button" className="apple-chip" onClick={() => bumpSteps(1000)}>+1 000</button>
+            <button type="button" className="apple-chip" onClick={() => bumpSteps(2500)}>+2 500</button>
+            <button type="button" className="apple-chip accent" onClick={() => { setDraftSteps(dailyGoal); persistSteps(dailyGoal); }}>
+              Objectif
+            </button>
+          </div>
+          {stepErr && <div className="alert" role="alert">{stepErr}</div>}
         </div>
-        <input
-          type="range"
-          className="ob-range apple-slider"
-          min="0"
-          max={sliderMax}
-          step="100"
-          value={Math.min(sliderMax, draftSteps)}
-          aria-label="Nombre de pas du jour"
-          onChange={(e) => handleSliderChange(e.target.value)}
-        />
-        <div className="apple-quick">
-          <button type="button" className="apple-chip" onClick={() => bumpSteps(-500)} disabled={draftSteps <= 0}>−500</button>
-          <button type="button" className="apple-chip" onClick={() => bumpSteps(500)}>+500</button>
-          <button type="button" className="apple-chip" onClick={() => bumpSteps(1000)}>+1 000</button>
-          <button type="button" className="apple-chip" onClick={() => bumpSteps(2500)}>+2 500</button>
-          <button type="button" className="apple-chip accent" onClick={() => { setDraftSteps(dailyGoal); persistSteps(dailyGoal); }}>
-            Objectif
-          </button>
-        </div>
-        {stepErr && <div className="alert" role="alert">{stepErr}</div>}
-      </div>
+      )}
 
       {/* Mini graphique des 7 derniers jours avec ligne d'objectif */}
       <div className="apple-week">
