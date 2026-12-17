@@ -40,8 +40,12 @@ jobs:
           xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" dd/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch "$UDID" com.yassgym.app
-          sleep 25
-          xcrun simctl io "$UDID" screenshot ios.png
+          for i in $(seq 1 12); do
+            sleep 15
+            xcrun simctl io "$UDID" screenshot ios.png
+            python3 tools/ecran-affiche.py ios.png && break
+            [ "$i" = 12 ] && { echo "::error::L'accueil ne s'affiche pas"; exit 1; }
+          done
           xcrun simctl spawn "$UDID" launchctl list | grep com.yassgym.app
       - uses: actions/upload-artifact@v4
         if: always()
