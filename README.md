@@ -4,11 +4,10 @@ Une petite application de sport créée avec Create React App. Elle contient plu
 
 ## Mise en ligne
 
-`render.yaml` décrit l'API (`yass-gym-api`) et le site (`yass-gym`) sur Render ; la base PostgreSQL est chez Neon.
+`render.yaml` décrit l'API (`yass-gym-api`) et le site (`yass-gym`) sur Render ; la base PostgreSQL est chez Supabase (offre gratuite : mise en pause après une semaine sans activité, à réactiver depuis leur tableau de bord).
 
 1. Pousser le dépôt sur GitHub, puis sur Render : New → Blueprint (ou Sync si le Blueprint existe déjà).
-2. Dans `yass-gym-api` → Environment, renseigner `DATABASE_URL` (Neon), `BREVO_API_KEY` et `MAIL_FROM` (Brevo, pour le mot de passe oublié).
-   Avec Supabase au lieu de Neon, ajouter aussi `DATABASE_CA` (certificat de la base).
+2. Dans `yass-gym-api` → Environment, renseigner `DATABASE_URL` (Supabase), `BREVO_API_KEY` et `MAIL_FROM` (Brevo, pour le mot de passe oublié).
 3. Vérifier que `https://yass-gym-api.onrender.com/api/health` répond `{"ok":true}`.
 4. Si Render attribue d'autres adresses, ou avec un nom de domaine : adapter `.env.production` et `CLIENT_URL` dans `render.yaml`.
 

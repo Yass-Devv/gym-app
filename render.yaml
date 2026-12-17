@@ -1,11 +1,11 @@
 # Mise en ligne du serveur et du site sur Render (render.com) : New → Blueprint → choisir ce dépôt GitHub.
-# La base PostgreSQL est hébergée à part (ex. Neon) : colle son adresse dans DATABASE_URL quand Render la demande.
+# La base PostgreSQL est hébergée à part (Supabase) : colle son adresse dans DATABASE_URL quand Render la demande.
 services:
   - type: web
     name: yass-gym-api
     runtime: node
     rootDir: server
-    region: frankfurt     # même région que la base Neon (AWS Europe Central, Frankfurt)
+    region: frankfurt     # proche de la base
     plan: free            # gratuit : se met en veille après 15 min sans visite. "starter" = toujours allumé (payant)
     buildCommand: npm ci
     startCommand: npm start   # crée/met à jour les tables puis lance l'API
@@ -18,7 +18,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: DATABASE_URL
-        sync: false       # à coller à la main (adresse de la base Neon)
+        sync: false       # à coller à la main (adresse de la base Supabase)
       - key: CLIENT_URL
         value: https://yass-gym.onrender.com   # adresse du site ci-dessous, sans barre finale ; à changer avec un nom de domaine
       # Mot de passe oublié : clé API Brevo et adresse d'expéditeur validée dans Brevo.

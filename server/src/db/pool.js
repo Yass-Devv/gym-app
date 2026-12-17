@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import pg from "pg";
 
 if (!process.env.DATABASE_URL) {
@@ -5,15 +6,18 @@ if (!process.env.DATABASE_URL) {
 }
 
 // Base sur ce Mac : pas de chiffrement. Base hébergée : connexion chiffrée (SSL) et certificat vérifié.
-// Neon a un certificat public : rien à régler. Supabase signe le sien : coller son certificat dans DATABASE_CA.
+// Supabase signe ses certificats lui-même : on lui fait confiance grâce à son certificat racine public (supabase-ca.crt,
+// valable jusqu'en avril 2031). Les autres hébergeurs (Neon…) ont un certificat reconnu partout.
 // On retire « sslmode » de l'adresse, sinon il remplacerait ce réglage.
 const url = new URL(process.env.DATABASE_URL);
 const local = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
+const supabase = /\.supabase\.(com|co)$/.test(url.hostname);
+const ca = supabase ? readFileSync(new URL("./supabase-ca.crt", import.meta.url), "utf8") : undefined;
 url.searchParams.delete("sslmode");
 
 export const pool = new pg.Pool({
   connectionString: url.toString(),
-  ssl: local ? false : { rejectUnauthorized: true, ca: process.env.DATABASE_CA || undefined },
+  ssl: local ? false : { rejectUnauthorized: true, ca },
   connectionTimeoutMillis: 15000, // base injoignable : une erreur claire plutôt qu'une attente sans fin
 });
 

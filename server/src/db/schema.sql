@@ -106,3 +106,13 @@ CREATE TABLE IF NOT EXISTS steps (
   updated_at TIMESTAMPTZ  NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, day)
 );
+
+-- Supabase expose les tables par sa propre API : sans règle d'accès, tout y est refusé.
+-- Notre serveur, propriétaire des tables, n'est pas concerné.
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE password_resets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE seances ENABLE ROW LEVEL SECURITY;
+ALTER TABLE workouts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE meals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE challenges ENABLE ROW LEVEL SECURITY;
+ALTER TABLE steps ENABLE ROW LEVEL SECURITY;
